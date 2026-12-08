@@ -175,7 +175,8 @@
     S.n = n; S.pz = p; S.glued = p.glued; S.par = p.par; S.sel = -1; S.run = 0; S.winning = false;
     if (r) {
       S.plate = String(r.plate).split('').map(Number); S.swaps = r.swaps; S.over = true;
-      fetchStats(n);
+      // The shell replays a kept finish with its stats (StudUI.stats). Only if none arrives is the server asked.
+      if (!(n in S.stats)) window.setTimeout(function () { if (S.stats[n] === undefined && S.view === 'result' && S.n === n) { delete S.stats[n]; fetchStats(n); } }, 2500);
       drawResult(true); show('result');
       return;
     }
