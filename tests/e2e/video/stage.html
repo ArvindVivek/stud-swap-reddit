@@ -104,9 +104,13 @@
   <div class="shot"><iframe id="bg" title="the game"></iframe></div></div>
 <div class="cards" id="outro"><div class="words"><div class="big" id="oname"></div><div class="sub" id="osub"></div><div class="by" id="oby"></div></div>
   <div class="shot"><iframe id="bg2" title="the game"></iframe></div></div>
+<!-- keep-alive: Chrome's screencast sends a frame only when something on the page changes, so under load a still stage
+     could show a stale frame. This corner pixel changes about ten times a second, so frames keep coming. -->
+<div id="tick" style="position:absolute;right:0;bottom:0;width:2px;height:2px;z-index:99;background:#0b1416"></div>
 <svg id="cursor" viewBox="0 0 28 28"><path d="M4 3l16 9-7 2-3 7z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>
 
 <script>
+  setInterval((function () { var n = 0; return function () { document.getElementById('tick').style.background = (n++ % 2) ? '#0b1416' : '#0c1517'; }; })(), 100);
   var $ = function (id) { return document.getElementById(id); };
   window.stage = {
     // Sets every word the stage shows. cfg: { name, pitch, sub, user, postTitle, gameUrl, accent, glow, outroLine, outroBy }
