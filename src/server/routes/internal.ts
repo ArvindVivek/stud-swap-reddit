@@ -1,5 +1,5 @@
-// Moderator menu, install trigger and the daily cron: all three post today's puzzle, idempotently.
-import { Hono } from 'hono';
+// Moderator menu, install/upgrade triggers and the daily cron: all post today's puzzle, idempotently.
+import { Hono, type Context } from 'hono';
 import type { TriggerResponse, UiResponse } from '@devvit/web/shared';
 import { context } from '@devvit/web/server';
 import { GAME } from '../../shared/game';
@@ -23,15 +23,20 @@ internal.post('/menu/post-today', async (c) => {
   }
 });
 
-internal.post('/triggers/on-app-install', async (c) => {
+// Installing or upgrading the app makes sure today's post exists (once), and logs its link for `devvit logs`.
+async function triggerPost(c: Context, what: string) {
   try {
     const post = await ensureDailyPost(deps, today(deps));
+    const where = post ? `https://www.reddit.com/r/${context.subredditName}/comments/${post.postId.replace(/^t3_/, '')}` : 'pending';
+    console.log(`${what} daily post #${today(deps)}: ${where}`);
     return c.json<TriggerResponse>({ status: 'success', message: `daily post ${post?.postId ?? 'pending'}` }, 200);
   } catch (error) {
-    console.error('install post failed', error);
+    console.error(`${what} post failed`, error);
     return c.json<TriggerResponse>({ status: 'error', message: 'Failed to create post' }, 400);
   }
-});
+}
+internal.post('/triggers/on-app-install', (c) => triggerPost(c, 'install'));
+internal.post('/triggers/on-app-upgrade', (c) => triggerPost(c, 'upgrade'));
 
 /** The cron fires just after Pacific midnight; the day is always computed, so a late or repeated run posts once. */
 internal.post('/scheduler/daily-post', async (c) => {

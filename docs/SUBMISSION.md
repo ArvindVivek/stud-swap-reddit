@@ -59,7 +59,7 @@ devvit, devvit-web, typescript, javascript, html, css, hono, redis, vite, vitest
 
 **"Try it out" links**
 
-- Demo post: TODO, the day's post on https://www.reddit.com/r/stud_swap_daily_dev/ (owner to confirm; the subreddit must be public)
+- Demo post: https://www.reddit.com/r/stud_swap_daily_dev/comments/1yfq6l7 (the subreddit must be public before submitting)
 - App page: https://developers.reddit.com/apps/stud-swap-daily
 - Source: https://github.com/ArvindVivek/stud-swap-reddit (private)
 
@@ -69,7 +69,7 @@ devvit, devvit-web, typescript, javascript, html, css, hono, redis, vite, vitest
 
 - **Reddit username:** u/Individual-Job-9355
 - **developers.reddit.com app page:** https://developers.reddit.com/apps/stud-swap-daily
-- **Link to test post:** TODO, the post on https://www.reddit.com/r/stud_swap_daily_dev/ (owner to confirm)
+- **Link to test post:** https://www.reddit.com/r/stud_swap_daily_dev/comments/1yfq6l7
 - **Is this submission a ported game?** No, N/A
 - **Link to the original game:** N/A
 
