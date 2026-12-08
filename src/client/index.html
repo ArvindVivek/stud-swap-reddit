@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stud Swap</title>
+<link rel="stylesheet" href="/core/core.css">
+<link rel="stylesheet" href="/assets/fonts/bungee/bungee-regular.css">
+<link rel="stylesheet" href="/assets/fonts/nunito/nunito-wght.css">
+<link rel="stylesheet" href="/game/studswap.css">
+<script type="module" src="./shell/bridge.ts"></script>
+</head>
+<body class="booting">
+<div id="boot" role="status" aria-label="Loading"><i></i></div>
+<main id="frame">
+  <header class="top">
+    <div class="brick navy namebrick">
+      <h1 class="name">Stud Swap</h1>
+      <span class="day" id="day">#1</span>
+    </div>
+    <button type="button" class="brick pale key" id="help" aria-label="How to play">?</button>
+    <button type="button" class="brick pale key" id="sound" aria-label="Sound is on"></button>
+  </header>
+  <p class="goal" id="goal" data-goal>No color twice in any line.</p>
+  <section class="picker" id="pick">
+    <p class="pick-cap">Pick a size</p>
+    <div class="sizes" id="sizes"></div>
+  </section>
+  <div class="plate" id="board" data-board data-n="4" hidden></div>
+  <div class="meter" id="meter" hidden>
+    <span class="chip"><span class="lab">Swaps</span><b id="swaps">0</b></span>
+    <span class="chip"><span class="lab">Par</span><b id="par" class="sealed">0</b></span>
+  </div>
+  <div class="tower" id="tower" aria-hidden="true" hidden></div>
+  <section class="result" id="result" hidden>
+    <div class="box">
+      <h2 class="headline" id="headline"></h2>
+      <div class="boxbody">
+        <div class="boxart" id="boxart" aria-hidden="true"></div>
+        <div class="tally">
+          <div class="score" id="score">0</div>
+          <div class="unit" id="unit">swaps</div>
+          <div class="seal" id="seal"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </section>
+  <footer class="foot" id="foot" hidden>
+    <button type="button" class="brick sun main" id="share" data-main>Share as a comment</button>
+    <button type="button" class="brick pale small" id="again">Try another size</button>
+  </footer>
+</main>
+</body>
+</html>

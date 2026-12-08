@@ -1,0 +1,215 @@
+/* Stud Swap: every rule of its look. Plastic bricks: no drawn outlines, a light top edge and a dark bottom edge,
+   one highlight and one shadow a piece. The plate is seen from above, the bricks round it side on. Sizes are frame pixels. */
+body { background: #C5CDD7; }
+#frame { --navy: #1D2B45; --table: #F3F5F8; --plate: #D9DEE4; --tile: #FFFFFF; --edge: #CDD4DC;
+  --tut-line: #FFFFFF; --tut-corner: 18px; --tut-dim: rgba(29, 43, 69, 0.45);
+  display: flex; flex-direction: column; background: var(--table); color: var(--navy); font: 800 20px/1.2 "Nunito", sans-serif; }
+:where(#frame) h1, :where(#frame) h2, :where(#frame) p { margin: 0; }
+
+/* ---- a brick seen side on: studs along its top, a light top edge, a dark bottom edge. It drops when pressed ---- */
+.brick { position: relative; flex: none; border: 0; padding: 0; border-radius: 5px; background: var(--b); color: var(--t);
+  box-shadow: inset 0 3px 0 var(--bl), inset 0 -5px 0 var(--bd), 0 3px 4px rgba(29, 43, 69, 0.2); font: 20px/1 "Bungee", sans-serif; }
+.brick::before { content: ""; position: absolute; left: 50%; top: -6px; width: calc(var(--studs, 2) * 32px - 12px); height: 6px; translate: -50% 0;
+  background: repeating-linear-gradient(90deg, var(--bl) 0 20px, transparent 20px 32px) 0 0 / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--b) 0 20px, transparent 20px 32px); }
+button.brick:active { translate: 0 2px; }
+.navy { --b: #22345A; --bl: #40568A; --bd: #131E36; --t: #FFFFFF; }
+.pale { --b: #DCE3EA; --bl: #F6F8FA; --bd: #B2BCC8; --t: var(--navy); }
+.sun { --b: #FFCC2F; --bl: #FFE98F; --bd: #F0A21C; --t: var(--navy); }
+
+/* ---- the top: the name brick, and help and sound as two small bricks ---- */
+.top { flex: none; display: flex; align-items: flex-end; gap: 8px; height: 56px; margin: 6px 6px 0; }
+.namebrick { flex: 1; height: 50px; display: flex; flex-direction: column; justify-content: center; padding: 0 0 3px 14px; --studs: 8; }
+.name { font: 24px/25px "Bungee", sans-serif; color: #FFFFFF; white-space: nowrap; }
+.day { font: 18px/19px "Bungee", sans-serif; color: #FFCC2F; }
+.key { width: 48px; height: 50px; display: grid; place-items: center; padding-bottom: 3px; font-size: 26px; --studs: 1; }
+.key svg { display: block; width: 28px; height: 28px; }
+
+/* ---- the goal line: a smooth white tile, no studs under the words ---- */
+.goal { flex: none; height: 44px; margin: 6px 8px 0; padding-bottom: 4px; display: grid; place-items: center; white-space: nowrap;
+  background: var(--tile); border-radius: 8px; box-shadow: inset 0 -4px 0 var(--edge), 0 2px 3px rgba(29, 43, 69, 0.12); font-size: 24px; line-height: 1; }
+
+/* ---- the baseplate, seen from above: pale gray, rows of small bumps, a stud in every cell ---- */
+.plate { flex: none; position: relative; display: grid; grid-template-columns: repeat(var(--n), var(--cell)); gap: 8px; align-content: start;
+  width: var(--side); height: var(--side); padding: var(--inset); margin: 8px auto 0; border-radius: 14px; background-color: var(--plate);
+  background-image: radial-gradient(circle closest-side, #E7EBF0 0 50%, #C6CDD6 54% 74%, transparent 78%);
+  background-size: var(--bump) var(--bump); background-position: var(--off) var(--off);
+  box-shadow: inset 0 3px 0 #EEF1F5, inset 0 -5px 0 #B7BFC9, 0 5px 8px rgba(29, 43, 69, 0.2); }
+.plate[data-n="4"] { --n: 4; --cell: 72px; --inset: 12px; --side: 336px; --bump: 20px; --off: 8px; --mk: 36px; --x: 24px; }
+.plate[data-n="5"] { --n: 5; --cell: 56px; --inset: 12px; --side: 336px; --bump: 16px; --off: 8px; --mk: 28px; --x: 22px; }
+.plate[data-n="3"] { --n: 3; --cell: 56px; --inset: 10px; --side: 204px; --bump: 16px; --off: 6px; --mk: 28px; --x: 22px; }
+#frame[data-w="320"] .plate[data-n="4"] { --cell: 64px; --inset: 10px; --side: 300px; --bump: 18px; --off: 6px; --mk: 32px; --x: 22px; }
+#frame[data-w="320"] .plate[data-n="5"] { --cell: 48px; --inset: 14px; --side: 300px; --bump: 14px; --off: 10px; --mk: 26px; --x: 20px; }
+/* Easy on the day: three big studs fill the same plate as the other sizes. The tutorial's practice plate stays small. */
+#frame:not(.practice) #board[data-n="3"] { --cell: 98px; --inset: 13px; --side: 336px; --bump: 20px; --off: 8px; --mk: 44px; --x: 26px; }
+#frame[data-w="320"]:not(.practice) #board[data-n="3"] { --cell: 88px; --inset: 10px; --side: 300px; --bump: 18px; --off: 6px; --mk: 40px; --x: 24px; }
+
+/* ---- a stud: a dark side wall, a top with a light edge, one gloss highlight, and its mark sunk in ---- */
+.stud { position: relative; display: block; width: var(--cell); height: var(--cell); padding: 0; border: 0; border-radius: 50%; background: none; }
+.stud .disc, .stud .cap { position: absolute; left: 1px; right: 1px; border-radius: 50%;
+  transition: translate 0.1s ease-out, scale 0.1s ease-out, box-shadow 0.1s ease-out; }
+.stud .disc { top: 7px; bottom: 0; background: var(--dk); box-shadow: 0 4px 4px rgba(29, 43, 69, 0.32); }
+.stud .cap { top: 1px; bottom: 6px; display: grid; place-items: center; background: var(--c); box-shadow: inset 0 3px 0 var(--lt); }
+.stud .cap::before { content: ""; position: absolute; left: 16%; top: 10%; width: 30%; height: 15%; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.78); rotate: -30deg; }
+.stud .mk, .pip .mk { display: block; width: var(--mk); height: var(--mk); }
+.mk .lip { color: rgba(255, 255, 255, 0.55); }
+.mk .pit { color: var(--pit); }
+.c0 { --c: #FF5859; --lt: #FF9C9D; --dk: #C63336; --pit: #6A0D13; }
+.c1 { --c: #FFCC2F; --lt: #FFEA98; --dk: #E0921A; --pit: #6B4300; }
+.c2 { --c: #1695ED; --lt: #6BC2FF; --dk: #0A69AE; --pit: #062E5C; }
+.c3 { --c: #56C46D; --lt: #97E5A7; --dk: #338C46; --pit: #0E4A1F; }
+.c4 { --c: #9B6BF2; --lt: #C9ADFF; --dk: #6B41BE; --pit: #2E1266; }
+/* lifted: larger, higher, a longer shadow, and the hole it left in the plate */
+.stud.up, .stud.fly { z-index: 3; }
+.stud.up::before { content: ""; position: absolute; left: 9%; right: 9%; top: 14%; bottom: 5%; border-radius: 50%; background: #AAB4C0; box-shadow: inset 0 4px 0 #939EAC; }
+.stud.up .disc, .stud.fly .disc { translate: 0 -10px; scale: 1.1; box-shadow: 0 15px 7px rgba(29, 43, 69, 0.26); }
+.stud.up .cap, .stud.fly .cap, .stud.up .x, .stud.fly .x { translate: 0 -10px; }
+.stud.up .cap, .stud.fly .cap { scale: 1.1; }
+/* glued: a dark square collar under the stud, a screw in each corner */
+.stud .collar { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 9px; background-color: #5B6B84;
+  background-image: radial-gradient(circle closest-side, #CBD3DE 0 62%, transparent 66%), radial-gradient(circle closest-side, #CBD3DE 0 62%, transparent 66%),
+    radial-gradient(circle closest-side, #CBD3DE 0 62%, transparent 66%), radial-gradient(circle closest-side, #CBD3DE 0 62%, transparent 66%);
+  background-size: 7px 7px; background-repeat: no-repeat;
+  background-position: 4px 5px, calc(100% - 4px) 5px, 4px calc(100% - 6px), calc(100% - 4px) calc(100% - 6px);
+  box-shadow: inset 0 3px 0 #8493AB, inset 0 -4px 0 #3D4B64, 0 3px 3px rgba(29, 43, 69, 0.25); }
+.stud.glued .disc { left: 5px; right: 5px; top: 10px; bottom: 5px; box-shadow: none; }
+.stud.glued .cap { left: 5px; right: 5px; top: 4px; bottom: 11px; }
+/* a clash: a white cross on a navy button at the rim. It keeps still */
+.stud .x { position: absolute; right: -3px; top: -4px; z-index: 2; width: var(--x); height: var(--x); display: none; place-items: center;
+  border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #FFFFFF; }
+.stud.clash .x { display: grid; }
+.x svg { display: block; width: 76%; height: 76%; }
+
+/* ---- the meter: two smooth tiles. Par sits on a yellow seal, here and on the box ---- */
+.meter { flex: none; display: flex; justify-content: center; gap: 8px; height: 44px; margin: 8px 8px 0; transition: opacity 0.2s; }
+.meter.gone { opacity: 0; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 0 14px 4px; background: var(--tile); border-radius: 8px;
+  box-shadow: inset 0 -4px 0 var(--edge), 0 2px 3px rgba(29, 43, 69, 0.12); }
+.chip .lab { font-size: 20px; line-height: 1; }
+.chip b { min-width: 22px; text-align: center; font: 26px/1 "Bungee", sans-serif; }
+.chip b.sealed { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #FFCC2F;
+  box-shadow: inset 0 2px 0 #FFE98F, inset 0 -3px 0 #F0A21C; font-size: 22px; }
+
+/* ---- a word about a stud: why not, in white on navy like the cross, and how many were fixed, on yellow ---- */
+.fx-float.why, .fx-float.good { padding: 5px 10px 7px; border-radius: 8px; font: 800 20px/1 "Nunito", sans-serif;
+  box-shadow: inset 0 -3px 0 rgba(29, 43, 69, 0.2), 0 3px 6px rgba(29, 43, 69, 0.3); }
+.fx-float.why { background: var(--navy); color: #FFFFFF; box-shadow: 0 0 0 2px #FFFFFF, 0 3px 6px rgba(29, 43, 69, 0.3); }
+.fx-float.good { background: #FFCC2F; color: var(--navy); }
+
+/* ---- the win: the studs hop in a wave, and a small wall of bricks drops in at the foot ---- */
+.plate.won .stud { animation: hop 0.5s ease-out both; animation-delay: var(--d, 0ms); }
+@keyframes hop {
+  0% { translate: 0 0; scale: 1; }
+  35% { translate: 0 -14px; scale: 1.08; }
+  70% { translate: 0 0; scale: 1.05 0.9; }
+  100% { translate: 0 0; scale: 1; }
+}
+.tower { position: absolute; left: 50%; bottom: 4px; z-index: 5; width: 240px; height: 69px; translate: -50% 0; pointer-events: none; }
+.tower img { position: absolute; display: block; height: 27px; animation: drop 0.34s ease-in both; animation-delay: var(--d, 0ms); }
+@keyframes drop {
+  0% { translate: 0 -110px; opacity: 0; }
+  20% { opacity: 1; }
+  74% { translate: 0 0; }
+  87% { translate: 0 -4px; }
+  100% { translate: 0 0; opacity: 1; }
+}
+
+/* ---- the result: the front of a plain box. A navy band, the finished plate as its picture, the swaps large ---- */
+.result { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; margin: 8px 8px 0; }
+.box, .stats { background: var(--tile); border-radius: 10px; box-shadow: inset 0 -5px 0 var(--edge), 0 3px 6px rgba(29, 43, 69, 0.16); }
+.box { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.headline { flex: none; height: 52px; display: grid; place-items: center; padding-top: 2px; border-radius: 10px 10px 0 0;
+  background: #22345A; box-shadow: inset 0 3px 0 #40568A; color: #FFFFFF; font: 28px/1 "Bungee", sans-serif; white-space: nowrap; }
+.boxbody { flex: 1; min-height: 0; display: flex; align-items: center; padding: 0 6px 5px 12px; }
+.boxart { flex: none; }
+.tally { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.score { font: 56px/56px "Bungee", sans-serif; }
+.unit { font-size: 20px; line-height: 22px; }
+.seal { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 68px; height: 68px; margin-top: 8px; border-radius: 50%;
+  background: #FFCC2F; box-shadow: inset 0 3px 0 #FFE98F, inset 0 -4px 0 #F0A21C, 0 2px 3px rgba(29, 43, 69, 0.2); rotate: -8deg; }
+.seal span { font: 18px/18px "Bungee", sans-serif; }
+.seal b { font: 26px/26px "Bungee", sans-serif; }
+/* the picture on the box: the plate again, small, with nothing to tap */
+#frame .plate.mini { gap: var(--gap); margin: 0; border-radius: 9px; box-shadow: inset 0 2px 0 #EEF1F5, inset 0 -3px 0 #B7BFC9, 0 3px 5px rgba(29, 43, 69, 0.2); }
+#frame .plate.mini[data-n="4"] { --cell: 30px; --gap: 4px; --inset: 8px; --side: 148px; --bump: 8.5px; --off: 4px; --mk: 15px; }
+#frame .plate.mini[data-n="5"] { --cell: 24px; --gap: 3px; --inset: 8px; --side: 148px; --bump: 6.75px; --off: 4.5px; --mk: 12px; }
+#frame .plate.mini[data-n="3"] { --cell: 41px; --gap: 4px; --inset: 8px; --side: 148px; --bump: 11px; --off: 5px; --mk: 20px; }
+.mini .stud .disc { left: 0; right: 0; top: 3px; box-shadow: 0 2px 2px rgba(29, 43, 69, 0.3); }
+.mini .stud .cap { left: 0; right: 0; top: 0; bottom: 3px; box-shadow: inset 0 2px 0 var(--lt); }
+.mini .stud .collar { left: -1px; right: -1px; top: -1px; bottom: -1px; border-radius: 5px; background-image: none; box-shadow: inset 0 2px 0 #8493AB, inset 0 -2px 0 #3D4B64; }
+.mini .stud.glued .disc { left: 3px; right: 3px; top: 5px; bottom: 2px; }
+.mini .stud.glued .cap { left: 3px; right: 3px; top: 2px; bottom: 5px; }
+.mini .stud .x { display: none; }
+
+/* a screen that has just opened: the seal is stamped on the box. It rests where it ends, so with motion off it simply stands */
+.result.fresh .seal { animation: stamp 0.3s ease-out both; animation-delay: var(--d, 0ms); }
+@keyframes stamp {
+  0% { scale: 1.9; opacity: 0; }
+  55% { scale: 0.9; opacity: 1; }
+  100% { scale: 1; opacity: 1; }
+}
+
+/* ---- the line from the server: one sentence on a smooth tile, and a way in for a player who is not logged in ---- */
+.stats { flex: none; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 12px 10px;
+  text-align: center; text-wrap: balance; font-size: 20px; line-height: 24px; }
+.stats .line { margin: 0; }
+.stats.wait::before { content: ""; width: 60%; height: 14px; border-radius: 7px; background: var(--edge); animation: wait 1s ease-in-out infinite alternate; }
+@keyframes wait { from { opacity: 0.4; } to { opacity: 1; } }
+.stats .login { min-height: 28px; padding: 0 4px 2px; border: 0; background: none; color: var(--navy); font: 800 20px/24px "Nunito", sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- the start screen: three bricks in a row, each with today's plate of its size on top ---- */
+.picker { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; margin: 0 8px; padding-bottom: 20px; }
+.pick-cap { text-align: center; font: 24px/26px "Bungee", sans-serif; }
+.sizes { display: flex; gap: 8px; }
+.size { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; padding: 8px 4px 9px; }
+.size .lvl { margin-top: 6px; font: 22px/24px "Bungee", sans-serif; }
+.size .dim { font: 800 20px/22px "Nunito", sans-serif; }
+.pips { display: flex; gap: 4px; height: 12px; margin-top: 3px; }
+.pip { width: 12px; height: 12px; border-radius: 50%; background: #B2BCC8; }
+.pip.on { background: #FFCC2F; box-shadow: inset 0 -2px 0 #F0A21C; }
+#frame .plate.pick[data-n] { --side: 104px; --inset: 6px; --gap: 3px; --bump: 8px; --off: 3px;
+  --cell: calc((var(--side) - 2 * var(--inset) - (var(--n) - 1) * var(--gap)) / var(--n)); }
+#frame[data-w="320"] .plate.pick[data-n] { --side: 84px; --inset: 5px; --bump: 7px; --off: 2.5px; }
+.plate.pick .mk { display: none; }
+
+/* ---- the buttons at the foot: Share is the yellow main brick, Try another size a quiet one under it ---- */
+.foot { flex: none; display: flex; flex-direction: column; gap: 8px; margin: 14px 8px 6px; }
+.foot .brick { height: 56px; padding-bottom: 3px; }
+.foot .small { height: 48px; font-size: 18px; --studs: 5; }
+.foot .main { font-size: 22px; --studs: 7; }
+.foot .main:disabled { opacity: 0.7; }
+
+/* ---- the tutorial, in the same plastic: a smooth tile for the sentence, bricks for its buttons, a yellow arrow plate ---- */
+#frame .tut-ring { outline-width: 4px; }
+#frame .tut-hand { filter: drop-shadow(0 3px 2px rgba(29, 43, 69, 0.4)); transition: left 0.3s ease-out, top 0.3s ease-out; }
+/* the sentence is pinned to the foot, under the practice plate and its meter, so it never covers a stud */
+#frame .tut-bubble { top: auto !important; bottom: 5px; left: 8px; right: 8px; padding: 8px 12px 11px; border-radius: 10px; background: var(--tile); color: var(--navy);
+  box-shadow: inset 0 -5px 0 var(--edge), 0 4px 10px rgba(29, 43, 69, 0.3); font: 800 20px/25px "Nunito", sans-serif; }
+#frame .tut-say { margin: 0 0 13px; }
+#frame .tut-count { color: #55657F; font: 18px/1 "Bungee", sans-serif; }
+#frame .tut-skip, #frame .tut-next, #frame .tut-go { position: relative; flex: none; width: 92px; height: 48px; padding: 0 0 3px; border: 0; border-radius: 5px;
+  background: var(--b); color: var(--t); box-shadow: inset 0 3px 0 var(--bl), inset 0 -5px 0 var(--bd), 0 3px 4px rgba(29, 43, 69, 0.2);
+  font: 20px/1 "Bungee", sans-serif; --b: #DCE3EA; --bl: #F6F8FA; --bd: #B2BCC8; --t: var(--navy); --studs: 2; }
+#frame .tut-go { width: 236px; height: 56px; font-size: 22px; --b: #FFCC2F; --bl: #FFE98F; --bd: #F0A21C; --studs: 6; }
+#frame .tut-skip::before, #frame .tut-next::before, #frame .tut-go::before { content: ""; position: absolute; left: 50%; top: -6px;
+  width: calc(var(--studs) * 32px - 12px); height: 6px; translate: -50% 0;
+  background: repeating-linear-gradient(90deg, var(--bl) 0 20px, transparent 20px 32px) 0 0 / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--b) 0 20px, transparent 20px 32px); }
+#frame .tut-skip:active, #frame .tut-next:active, #frame .tut-go:active { translate: 0 2px; }
+
+/* ---- the narrow frame: the plate is 300 px, and the room left over goes between the parts ---- */
+#frame[data-w="320"] .top { margin-top: 8px; }
+#frame[data-w="320"] .namebrick { --studs: 6; }
+#frame[data-w="320"] .goal { margin-top: 10px; font-size: 22px; }
+#frame[data-w="320"] .plate:not(.mini) { margin-top: 12px; }
+#frame[data-w="320"] .meter { margin-top: 12px; height: 48px; }
+#frame[data-w="320"] .foot .main { font-size: 20px; --studs: 5; }
+#frame[data-w="320"] .size .lvl { font-size: 18px; }
+#frame[data-w="320"] .pick-cap { font-size: 22px; }
+
+/* ---- while the tutorial is open: the practice plate is small, and everything closes up to leave the foot to the sentence ---- */
+#frame.practice .top { margin-top: 6px; }
+#frame.practice .goal { margin-top: 6px; }
+#frame.practice .plate:not(.mini) { margin-top: 8px; }
+#frame.practice .meter { margin-top: 8px; height: 44px; }
