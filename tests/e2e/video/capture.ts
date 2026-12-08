@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { config } from './video.config.ts';
 
 export type EventRecord = { t: number; type: string; data?: Record<string, number | string> };
+export type Cut = { from: number; to: number };
 
 /** What a beat script may do. Times are milliseconds; the recording is real time, so a wait is on screen. */
 export type Helpers = {
@@ -24,8 +25,10 @@ export type Helpers = {
   wait(ms: number): Promise<void>;
   /** Shows a caption (7 words at most) in the panel; null clears it. */
   caption(text: string | null): Promise<void>;
-  /** Marks the start of a beat, for the contact sheet. */
-  beat(name: string): void;
+  /** Marks the start of a beat. The contact sheet takes its frame `sample` seconds later (captions need a moment to fade in). */
+  beat(name: string, sample?: number): void;
+  /** Starts a jump cut: all that happens until the returned function is called is left out of the video and its sound. */
+  cut(): () => void;
   /** Moves the pointer to the target, ripples, logs a 'tap' event, then taps it for real. */
   tap(target: Locator, type?: string): Promise<void>;
   /** Logs an event for the sound effects (type names map to sounds in the config). */
@@ -56,6 +59,8 @@ export type VideoConfig = {
   /** The app's address in the built client, with its options. */
   gameUrl: string;
   accent: string;
+  /** The accent as r, g, b, for the soft glow behind the stage. */
+  glow: string;
   outroLine: string;
   outroBy: string;
   /** What the mocked /api answers: honest, with no invented players. */
@@ -98,12 +103,13 @@ async function main() {
   mkdirSync(join(OUT, 'frames'), { recursive: true });
   const server = serve();
   const browser = await chromium.launch();
-  // A 1920x1080 window at 2x device pixels (the stage is laid out at 1280x720 and scaled 1.5 inside it, see stage.html):
-  // everything is drawn at 3840x2160 and the screencast brings it down to 1920x1080, so edges and text are sharp.
+  // A 1920x1080 window at 2x device pixels: everything is drawn at 3840x2160 and the screencast brings it down to
+  // 1920x1080, so edges and text are sharp.
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   const events: EventRecord[] = [];
-  const beats: { t: number; name: string }[] = [];
+  const beats: { t: number; name: string; sample: number }[] = [];
+  const cuts: Cut[] = [];
   let t0 = 0;
   const now = () => Date.now() / 1000 - t0;
   const failures: string[] = [];
@@ -130,7 +136,7 @@ async function main() {
   await page.goto(`http://localhost:${PORT}/stage.html`);
   await page.evaluate((c) => (window as unknown as { stage: { init(c: unknown): void } }).stage.init(c), {
     name: config.name, pitch: config.pitch, sub: config.sub, user: config.user, postTitle: config.postTitle,
-    gameUrl: config.gameUrl, accent: config.accent, outroLine: config.outroLine, outroBy: config.outroBy,
+    gameUrl: config.gameUrl, accent: config.accent, glow: config.glow, outroLine: config.outroLine, outroBy: config.outroBy,
   });
   const game = page.frame({ name: 'game' })!;
   await game.waitForSelector('.size', { timeout: 15000 });
@@ -160,7 +166,11 @@ async function main() {
       if (text && text.trim().split(/\s+/).length > 7) throw new Error(`caption over 7 words: ${text}`);
       await page.evaluate((c) => (window as unknown as { stage: { caption(c: string | null): void } }).stage.caption(c), text);
     },
-    beat: (name) => void beats.push({ t: now(), name }),
+    beat: (name, sample = 1.2) => void beats.push({ t: now(), name, sample }),
+    cut: () => {
+      const from = now();
+      return () => void cuts.push({ from, to: now() });
+    },
     log: (type, data) => void events.push({ t: now(), type, data }),
     stage: async (fn, ...args) => {
       await page.evaluate(([f, a]) => (window as unknown as { stage: Record<string, (...x: unknown[]) => void> }).stage[f as string]!(...(a as unknown[])), [fn, args] as const);
@@ -168,9 +178,8 @@ async function main() {
     tap: async (target, type = 'tap') => {
       const box = await target.boundingBox();
       if (!box) throw new Error('nothing to tap');
-      // the stage is drawn 1.5 times larger than it is laid out, so the pointer is placed in layout pixels
-      const x = (box.x + box.width / 2) / 1.5;
-      const y = (box.y + box.height / 2) / 1.5;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
       await h.stage('cursor', x, y);
       await page.waitForTimeout(520);
       await h.stage('ripple', x, y);
@@ -186,7 +195,7 @@ async function main() {
   await browser.close();
   server.close();
   writeFileSync(join(OUT, 'frames.json'), JSON.stringify({ t0, end, frames }));
-  writeFileSync(join(OUT, 'events.json'), JSON.stringify({ events, beats, duration: end - t0 }, null, 1));
+  writeFileSync(join(OUT, 'events.json'), JSON.stringify({ events, beats, cuts, duration: end - t0 }, null, 1));
   writeFileSync(join(OUT, 'config.json'), JSON.stringify({ ...config, beats: undefined }, null, 1));
   console.log(`captured ${frames.length} frames over ${(end - t0).toFixed(1)} s, ${events.length} events`);
   if (failures.length) {
