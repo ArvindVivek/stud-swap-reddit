@@ -198,3 +198,32 @@ test('a finished size reopens on its end screen after a reload', async ({ page }
   await expect(page.locator('#stats')).toHaveText('1,234 played today · you did better than 87% · streak 4');
   expect(m.posted['done']).toHaveLength(1);
 });
+
+test('a part-played board resumes after a reload with the same plate and swaps', async ({ page }) => {
+  const m: Mock = { username: 'tester', posted: {} };
+  await mockApi(page, m);
+  await page.goto('/index.html#tut=0');
+  await expect(page.locator('body')).not.toHaveClass(/booting/);
+  await page.locator('.size[data-size="4"]').click();
+  const moves = (await page.evaluate(
+    (d) => (window as unknown as { StudSwap: { make(d: number, n: number): { moves: number[][] } } }).StudSwap.make(d, 4).moves,
+    DAY,
+  )) as number[][];
+  await page.locator('#board .stud').nth(moves[0]![0]!).click();
+  await page.locator('#board .stud').nth(moves[0]![1]!).click();
+  await page.waitForTimeout(500);
+  const before = await page.locator('#board .stud').evaluateAll((els) => els.map((e) => e.className));
+  await page.reload();
+  await expect(page.locator('body')).not.toHaveClass(/booting/);
+  await expect(page.locator('#board .stud')).toHaveCount(16);
+  await expect(page.locator('#swaps')).toHaveText('1');
+  const after = await page.locator('#board .stud').evaluateAll((els) => els.map((e) => e.className.replace(' clash', '')));
+  expect(after).toEqual(before.map((c) => c.replace(' clash', '')));
+  for (const [a, b] of moves.slice(1)) {
+    await page.locator('#board .stud').nth(a!).click();
+    await page.locator('#board .stud').nth(b!).click();
+    await page.waitForTimeout(330);
+  }
+  await expect(page.locator('#result')).toBeVisible({ timeout: 15_000 });
+  expect(m.posted['done']).toHaveLength(1);
+});

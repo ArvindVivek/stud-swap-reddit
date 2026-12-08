@@ -30,6 +30,13 @@
     S.res = ok ? t.res : {};
     S.last = ok && S.res[t.last] ? t.last : 0;
   }
+  // The board in play, kept after every move (today only) so a reload resumes it with the same swaps.
+  function savePlay() { Core.store.set('play', { day: S.day, n: S.n, plate: S.plate.join(''), swaps: S.swaps }); }
+  function keptPlay() {
+    var k = Core.store.get('play', null), n = k && k.n, ok = k && k.day === S.day && L.SIZES.indexOf(n) >= 0 && !S.res[n] &&
+      typeof k.plate === 'string' && k.plate.length === n * n && typeof k.swaps === 'number' && k.swaps >= 0;
+    return ok && k.plate.split('').every(function (c) { return +c >= 0 && +c < n; }) ? k : null;
+  }
   // last is the size finished most recently: a reload reopens on its end screen.
   function saveToday() { Core.store.set('today', { day: S.day, res: S.res, last: S.n }); }
 
@@ -185,6 +192,16 @@
     Core.reportDay(S.day);
   }
 
+  // A part-played board comes back as it was left: same size, same plate, same swaps.
+  function resume(k) {
+    var p = L.make(S.day, k.n);
+    calm();
+    S.n = k.n; S.pz = p; S.glued = p.glued; S.par = p.par; S.sel = -1; S.run = 0; S.winning = false;
+    S.plate = k.plate.split('').map(Number); S.swaps = k.swaps; S.over = false;
+    show('play');
+    Core.reportDay(S.day);
+  }
+
   // ---- small answers ----
   function tapSound() { Core.sound.play(TAPS, { vol: 0.35 }); }
   function hush() { Array.prototype.forEach.call(frame.querySelectorAll('.fx-float'), function (el) { el.remove(); }); }
@@ -236,6 +253,7 @@
     S.res[S.n] = { swaps: S.swaps, mark: m, plate: S.plate.join('') };
     saveToday();
     S.stats[S.n] = undefined;
+    Core.store.set('play', null);
     Core.report('done', { score: Math.min(S.swaps, 99), mark: m, variant: String(S.n), share: L.line(S.day, S.swaps, S.par, S.n) });
     // With no shell to answer, the end screen must not wait for one.
     if (!window.StudHost) S.stats[S.n] = null;
@@ -250,7 +268,7 @@
     if (done) {
       g.over = true;
       if (g === S) { S.winning = true; finish(); }
-    }
+    } else if (g === S) savePlay();
     hush();
     function change() {                             // the same two nodes, moved in the grid and never rebuilt
       var hold = document.createComment('');
@@ -396,6 +414,7 @@
   loadToday();
   Core.ready.then(function () {
     if (Core.wantsTutorial(SLUG)) { openTutorial(); return; }
-    if (S.last) startSize(S.last); else show('start');
+    var kept = keptPlay();
+    if (kept) resume(kept); else if (S.last) startSize(S.last); else show('start');
   });
 })();
