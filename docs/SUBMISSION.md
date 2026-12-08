@@ -61,7 +61,7 @@ devvit, devvit-web, typescript, javascript, html, css, hono, redis, vite, vitest
 
 - Demo post: https://www.reddit.com/r/stud_swap_daily_dev/comments/1yfq6l7
 - App page: https://developers.reddit.com/apps/stud-swap-daily
-- Source: https://github.com/ArvindVivek/stud-swap-reddit (private)
+- Source: https://github.com/ArvindVivek/stud-swap-reddit (public)
 
 **Video demo link:** your YouTube link for `docs/media/demo.mp4` (title and description in `docs/media/YOUTUBE.md`).
 
