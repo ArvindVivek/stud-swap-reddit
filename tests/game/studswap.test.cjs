@@ -3,7 +3,14 @@
 // before. Par is checked two ways that share no code with logic.js: against every valid plate, and by trying every
 // run of swaps one shorter than par.
 'use strict';
-var L = require('../../public/game/logic.js');
+var fs = require('fs'), vm = require('vm'), path = require('path');
+// The repo is "type": "module", so the plain script is run in a context of its own, as a browser would run it.
+function load() {
+  var ctx = { module: { exports: {} } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../public/game/logic.js'), 'utf8'), ctx);
+  return ctx.module.exports;
+}
+var L = load();
 var checks = 0, fails = [];
 function ok(cond, what) { checks++; if (!cond && fails.length < 12) fails.push(what); }
 function words(s) { return String(s).split(/\s+/).filter(function (w) { return /[A-Za-z0-9]/.test(w); }).length; }
@@ -163,8 +170,7 @@ var seenPlates = {}, before = null;
 for (var day = 1; day <= L.DAYS; day++) {
   var p = L.make(day, n), tag = n + 'x' + n + ' day ' + day + ': ', i;
   // made the same way every time, from the day and the size alone
-  delete require.cache[require.resolve('../../public/game/logic.js')];
-  ok(JSON.stringify(require('../../public/game/logic.js').make(day, n)) === JSON.stringify(p), tag + 'the plate is not the same when made again');
+  ok(JSON.stringify(load().make(day, n)) === JSON.stringify(p), tag + 'the plate is not the same when made again');
   // size, colors and glue
   ok(p.n === n && p.plate.length === n * n, tag + 'the size is wrong');
   for (i = 0; i < n; i++) ok(p.plate.filter(function (c) { return c === i; }).length === n, tag + 'color ' + i + ' is not on ' + n + ' studs');
