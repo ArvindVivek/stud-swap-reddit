@@ -1,0 +1,38 @@
+// What the bridge hands the game's adapter (src/client/game/game.ts), and the slice of the
+// prototype's Core (public/core/core.js) the bridge hooks.
+import type { DayResult, InitResponse, Stats } from '../../shared/api';
+
+export type CoreApi = {
+  opts: { day: number; w: number; embed: boolean; demo: string };
+  store: { get(k: string, fallback?: unknown): unknown; set(k: string, v: unknown): void };
+  report(type: string, data?: Record<string, unknown>): void;
+  ready: Promise<unknown>;
+};
+
+declare global {
+  interface Window {
+    Core?: CoreApi;
+  }
+}
+
+/** What arrives when the player finishes today's puzzle. stats is null when the server could not be reached. */
+export type Finish = { result: DayResult; stats: Stats | null; share: string | null; variant: string | null };
+
+export type CommentOutcome = 'ok' | 'login' | 'already' | 'error';
+
+export type Shell = {
+  /** Today's puzzle number for this post. */
+  day: number;
+  /** null when logged out, or when the server could not be reached. */
+  username: string | null;
+  /** The /api/init answer; null when the server could not be reached (the game still plays). */
+  init: InitResponse | null;
+  /** The stats for one variant of today (a way to play the day, such as a board size); null when the server could not be reached. */
+  fetchStats(variant: string): Promise<Stats | null>;
+  /** Calls back once per finish of today's puzzle (not for practice or other days). */
+  onFinish(cb: (f: Finish) => void): void;
+  /** Posts text as a comment on this post from the player's account. */
+  shareAsComment(text: string): Promise<CommentOutcome>;
+  /** Opens Reddit's login flow (a page reload). The record is saved first. */
+  promptLogin(): void;
+};
