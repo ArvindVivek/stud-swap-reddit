@@ -1,7 +1,9 @@
 /* Stud Swap: every rule of its look. Plastic bricks: no drawn outlines, a light top edge and a dark bottom edge,
    one highlight and one shadow a piece. The plate is seen from above, the bricks round it side on. Sizes are frame pixels. */
-body { background: #C5CDD7; }
-#frame { --navy: #1D2B45; --table: #F3F5F8; --plate: #D9DEE4; --tile: #FFFFFF; --edge: #CDD4DC;
+/* Where the window is larger than the frame, the frame sits on a baseplate of the same bumps as its own plate */
+body { background-color: #D9DEE4; background-image: radial-gradient(circle closest-side, #E7EBF0 0 50%, #C6CDD6 54% 74%, transparent 78%);
+  background-size: 26px 26px; }
+#frame { border-radius: 12px; box-shadow: 0 8px 28px rgba(29, 43, 69, 0.3); --navy: #1D2B45; --table: #F3F5F8; --plate: #D9DEE4; --tile: #FFFFFF; --edge: #CDD4DC;
   --tut-line: #FFFFFF; --tut-corner: 18px; --tut-dim: rgba(29, 43, 69, 0.45);
   display: flex; flex-direction: column; background: var(--table); color: var(--navy); font: 800 20px/1.2 "Nunito", sans-serif; }
 :where(#frame) h1, :where(#frame) h2, :where(#frame) p { margin: 0; }
