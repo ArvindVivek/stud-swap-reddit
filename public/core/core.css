@@ -1,0 +1,54 @@
+/* Structure only: where things sit and how the frame fits its window.
+   Colors, faces, borders and corners belong to each game. The few values with a var() are a fallback,
+   there so a tutorial is readable before a game has styled it. Every game replaces them. */
+
+html, body { margin: 0; height: 100%; overflow: hidden; }
+/* place-content keeps the frame in the middle of a window smaller than it is, where it is scaled down to fit */
+body { display: grid; place-items: center; place-content: center; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+#frame { position: relative; flex: none; width: 390px; height: 512px; overflow: hidden; box-sizing: border-box;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+#frame[data-w="320"] { width: 320px; }
+/* :where keeps these two weightless, so any rule of the game's own wins over them */
+:where(#frame) *, :where(#frame) *::before, :where(#frame) *::after { box-sizing: border-box; }
+:where(#frame) button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+#frame [hidden] { display: none !important; }
+
+/* effects */
+/* above the tutorial, so the first right answer a player ever makes is not drawn under its dim */
+.fx-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
+.fx-float { position: absolute; z-index: 81; pointer-events: none; translate: -50% -50%; white-space: nowrap; }
+
+/* the tutorial: a ring round the thing to tap, a hand on it, a bubble with one sentence.
+   The layer hides what overflows it, so a ring round a thing at the frame's edge does not make the frame scroll.
+   The hand's fingertip is taken to be 12 px across and 4 px down its box, unless the game passes tip. */
+.tut { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 70; pointer-events: none; overflow: hidden; }
+.tut-veil { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--tut-dim, rgba(0, 0, 0, 0.6)); }
+.tut-ring { position: absolute; pointer-events: none;
+  border-radius: var(--tut-corner, 10px); outline: 3px solid var(--tut-line, #ffffff);
+  box-shadow: 0 0 0 2000px var(--tut-dim, rgba(0, 0, 0, 0.6)); }
+.tut-hand { position: absolute; width: 56px; height: 56px; pointer-events: none; background: center / contain no-repeat;
+  animation: tut-tap 1.1s ease-in-out infinite; }
+.tut-hand svg { display: block; width: 100%; height: 100%; }
+.tut-bubble { position: absolute; left: 12px; right: 12px; pointer-events: auto;
+  padding: 12px 14px; background: var(--tut-paper, #ffffff); color: var(--tut-ink, #111111); font-size: 20px; line-height: 1.25; }
+.tut-say { margin: 0 0 8px; }
+.tut-row { display: flex; align-items: center; gap: 10px; }
+.tut-count { margin-right: auto; font-size: 16px; }
+.tut-skip, .tut-next, .tut-go { pointer-events: auto; min-height: 48px; min-width: 72px; font-size: 20px; }
+.tut-go { min-height: 56px; min-width: 160px; margin-left: auto; margin-right: auto; }
+.tut[data-step="go"] .tut-row { justify-content: center; }
+@keyframes tut-tap {
+  0%, 100% { translate: 0 0; scale: 1; }
+  45%, 62% { translate: -5px -7px; scale: 0.9; }
+}
+
+/* still: every motion lands on its last frame at once. Write motions so the element's resting style is the end state. */
+.still *, .still *::before, .still *::after {
+  animation-duration: 0.001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  transition-duration: 0s !important; transition-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) {
+  #frame *, #frame *::before, #frame *::after {
+    animation-duration: 0.001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0s !important; transition-delay: 0s !important; }
+}
