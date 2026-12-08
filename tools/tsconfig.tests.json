@@ -5,7 +5,8 @@
     "tsBuildInfoFile": "../dist/types/tests/tsconfig.tsbuildinfo",
     "lib": ["ES2023", "DOM"],
     "types": ["node"],
-    "rootDir": ".."
+    "rootDir": "..",
+    "rewriteRelativeImportExtensions": true
   },
   "include": ["../tests/**/*", "../vitest.config.ts", "../playwright.config.ts"],
   "exclude": [],

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Promo stage</title>
+<!-- A dark feed with one post card. The real game runs in the card's frame. No logo, no mascot, no wordmark: the look is
+     themed, not borrowed. Everything game-specific arrives through stage.init(); see tests/e2e/video/video.config.ts. -->
+<link rel="stylesheet" href="/assets/fonts/bungee/bungee-regular.css">
+<link rel="stylesheet" href="/assets/fonts/nunito/nunito-wght.css">
+<style>
+  :root { --bg: #0b1416; --card: #131f22; --line: #2a3c40; --text: #e8f1f2; --mute: #8fa6aa; --accent: #FFCC2F; --navy: #1D2B45; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text);
+    font: 700 16px/1.3 "Nunito", system-ui, sans-serif; }
+  /* the page is laid out at 1280x720 and drawn 1.5 times larger, so the window is a true 1920x1080 */
+  #root { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform: scale(1.5); transform-origin: 0 0; overflow: hidden; }
+  svg { display: block; }
+
+  /* the top bar: a menu, a search pill, a round avatar */
+  #nav { position: absolute; left: 0; top: 0; right: 0; height: 44px; display: flex; align-items: center; gap: 16px; padding: 0 20px;
+    background: #0e1a1d; border-bottom: 1px solid var(--line); z-index: 5; }
+  #nav .pill { flex: 0 0 360px; margin: 0 auto 0 120px; height: 28px; border-radius: 14px; background: #1b2b2f; color: var(--mute);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 14px; }
+  #nav .me { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); }
+
+  /* the caption panel */
+  #side { position: absolute; left: 60px; top: 110px; width: 560px; height: 500px; display: flex; flex-direction: column; justify-content: center; }
+  #caption { min-height: 180px; padding: 26px 30px 30px; border-radius: 22px; background: #16272b; border-left: 8px solid var(--accent);
+    box-shadow: 0 14px 40px rgba(0,0,0,.35); font: 800 50px/1.12 "Nunito", sans-serif; color: #fff; opacity: 0; transform: translateY(10px);
+    transition: opacity .28s, transform .28s; display: flex; align-items: center; }
+  #caption.on { opacity: 1; transform: none; }
+
+  /* the feed and its one post card */
+  #feed { position: absolute; left: 700px; top: 44px; width: 520px; transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+  #card { margin-top: 18px; width: 520px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); overflow: hidden;
+    transform: translateY(760px); transition: transform .8s cubic-bezier(.2,.85,.25,1); }
+  #card.in { transform: none; }
+  #card .head { height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 14px; color: var(--mute); }
+  #card .head .av { width: 24px; height: 24px; border-radius: 50%; background: var(--navy); border: 2px solid var(--accent); }
+  #card .head b { color: var(--text); }
+  #card .title { height: 38px; padding: 0 14px; font: 800 19px/38px "Nunito", sans-serif; color: #fff; white-space: nowrap; overflow: hidden; }
+  #embed { position: relative; width: 520px; height: 512px; background: #000; }
+  #embed iframe { position: absolute; inset: 0; width: 520px; height: 512px; border: 0; }
+  #launch { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8, 16, 18, .55); backdrop-filter: blur(10px);
+    transition: opacity .35s; }
+  #launch.off { opacity: 0; pointer-events: none; }
+  #launch .go { padding: 14px 34px 16px; border-radius: 999px; background: var(--accent); color: var(--navy); font: 22px/1 "Bungee", sans-serif;
+    box-shadow: 0 6px 0 #d89d14; }
+  #card .acts { height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+  .act { height: 32px; padding: 0 12px; border-radius: 16px; background: #1b2b2f; display: flex; align-items: center; gap: 8px; color: var(--mute); font-size: 14px; }
+  .act svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* comments under the card, reached by scrolling the feed */
+  #comments { width: 520px; margin-top: 14px; padding: 16px 18px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); min-height: 180px; }
+  #comments h3 { margin: 0 0 12px; font: 800 15px/1 "Nunito", sans-serif; color: var(--mute); letter-spacing: .04em; text-transform: uppercase; }
+  .cm { display: flex; gap: 10px; opacity: 0; transform: translateY(14px); transition: opacity .4s, transform .4s; }
+  .cm.on { opacity: 1; transform: none; }
+  .cm .av { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); border: 2px solid var(--accent); }
+  .cm .who { font-size: 13px; color: var(--mute); }
+  .cm .who b { color: var(--text); }
+  .cm .txt { margin-top: 2px; font-size: 18px; color: #fff; }
+
+  /* the title card and the closing card */
+  #intro, #outro { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; text-align: center; opacity: 0; pointer-events: none; transition: opacity .6s; }
+  #intro.on, #outro.on { opacity: 1; }
+  #intro { background: rgba(7, 14, 16, .55); }
+  #introbg { position: absolute; inset: 0; z-index: 19; opacity: 0; pointer-events: none; transition: opacity .6s; }
+  #introbg.on { opacity: 1; }
+  #introbg iframe { width: 1280px; height: 720px; border: 0; filter: blur(14px) brightness(.8); transform: scale(1.12); }
+  .big { font: 104px/1 "Bungee", sans-serif; color: #fff; text-shadow: 0 8px 0 rgba(0,0,0,.35); }
+  .pitch { margin-top: 22px; font: 800 36px/1.2 "Nunito", sans-serif; color: var(--accent); }
+  #outro { background: radial-gradient(circle at 50% 40%, #243a63, #0e1830 70%); z-index: 30; }
+  #outro .sub { margin-top: 26px; font: 800 40px/1.2 "Nunito", sans-serif; color: #fff; }
+  #outro .by { margin-top: 18px; font: 800 26px/1.2 "Nunito", sans-serif; color: var(--accent); }
+
+  /* the pointer and its ripple, drawn here because the game's own taps leave no mark */
+  #cursor { position: absolute; left: 0; top: 0; z-index: 40; width: 28px; height: 28px; margin: -3px 0 0 -3px; pointer-events: none; opacity: 0;
+    transition: left .5s cubic-bezier(.3,.7,.2,1), top .5s cubic-bezier(.3,.7,.2,1), opacity .3s, transform .12s; }
+  #cursor.on { opacity: 1; }
+  #cursor.press { transform: scale(.82); }
+  .ripple { position: absolute; z-index: 39; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .9);
+    pointer-events: none; animation: rip .65s ease-out forwards; }
+  @keyframes rip { from { transform: scale(.4); opacity: 1; } to { transform: scale(3.4); opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="root">
+<div id="nav" aria-hidden="true">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fa6aa" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  <div class="pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8fa6aa" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</div>
+  <div class="me"></div>
+</div>
+
+<div id="side"><div id="caption"></div></div>
+
+<div id="feed">
+  <div id="card">
+    <div class="head"><div class="av"></div><span id="who"></span></div>
+    <div class="title" id="title"></div>
+    <div id="embed">
+      <iframe id="game" name="game" title="game"></iframe>
+      <div id="launch"><div class="go" id="go">Tap to play</div></div>
+    </div>
+    <div class="acts">
+      <div class="act"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+      <div class="act"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.7A8 8 0 1 1 21 12z"/></svg>Comment</div>
+      <div class="act"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg>Share</div>
+    </div>
+  </div>
+  <div id="comments"><h3>Comments</h3><div id="list"></div></div>
+</div>
+
+<div id="introbg"><iframe id="bg" title="backdrop"></iframe></div>
+<div id="intro"><div><div class="big" id="iname"></div><div class="pitch" id="ipitch"></div></div></div>
+<div id="outro"><div><div class="big" id="oname"></div><div class="sub" id="osub"></div><div class="by" id="oby"></div></div></div>
+<svg id="cursor" viewBox="0 0 28 28"><path d="M4 3l16 9-7 2-3 7z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  window.stage = {
+    // Sets every word the stage shows. cfg: { name, pitch, sub, user, postTitle, gameUrl, accent, outroLine, outroBy }
+    init: function (cfg) {
+      $('who').innerHTML = '<b>' + cfg.sub + '</b> · ' + cfg.user + ' · just now';
+      $('title').textContent = cfg.postTitle;
+      $('iname').textContent = cfg.name; $('ipitch').textContent = cfg.pitch;
+      $('oname').textContent = cfg.name; $('osub').textContent = cfg.outroLine; $('oby').textContent = cfg.outroBy;
+      if (cfg.accent) document.documentElement.style.setProperty('--accent', cfg.accent);
+      $('game').src = cfg.gameUrl; $('bg').src = cfg.gameUrl;
+    },
+    caption: function (text) {
+      var c = $('caption');
+      if (!text) { c.classList.remove('on'); return; }
+      c.classList.remove('on');
+      setTimeout(function () { c.textContent = text; c.classList.add('on'); }, 160);
+    },
+    intro: function (on) { $('intro').classList.toggle('on', !!on); $('introbg').classList.toggle('on', !!on); },
+    outro: function (on) { $('outro').classList.toggle('on', !!on); },
+    slideIn: function () { $('card').classList.add('in'); },
+    openApp: function () { $('launch').classList.add('off'); },
+    scrollTo: function (y) { $('feed').style.transform = 'translateY(' + (-y) + 'px)'; },
+    cursor: function (x, y) { var c = $('cursor'); clearTimeout(this._hide); c.classList.add('on'); c.style.left = x + 'px'; c.style.top = y + 'px'; },
+    ripple: function (x, y) {
+      var c = $('cursor'), r = document.createElement('div');
+      c.classList.add('press'); setTimeout(function () { c.classList.remove('press'); }, 140);
+      clearTimeout(this._hide); this._hide = setTimeout(function () { c.classList.remove('on'); }, 1100);
+      r.className = 'ripple'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r);
+      setTimeout(function () { r.remove(); }, 700);
+    },
+    comment: function (text, user) {
+      var d = document.createElement('div'); d.className = 'cm';
+      d.innerHTML = '<div class="av"></div><div><div class="who"><b></b> · just now</div><div class="txt"></div></div>';
+      d.querySelector('b').textContent = user; d.querySelector('.txt').textContent = text;
+      $('list').appendChild(d); setTimeout(function () { d.classList.add('on'); }, 30);
+    }
+  };
+</script>
+</body>
+</html>
