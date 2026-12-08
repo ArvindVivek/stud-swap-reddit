@@ -15,8 +15,9 @@ declare global {
   }
 }
 
-/** What arrives when the player finishes today's puzzle. stats is null when the server could not be reached. */
-export type Finish = { result: DayResult; stats: Stats | null; share: string | null; variant: string | null };
+/** What arrives when the player finishes today's puzzle. variant is "" unless the game reported one;
+ *  stats is null when the server could not be reached. */
+export type Finish = { result: DayResult; variant: string; stats: Stats | null; share: string | null };
 
 export type CommentOutcome = 'ok' | 'login' | 'already' | 'error';
 
@@ -27,10 +28,10 @@ export type Shell = {
   username: string | null;
   /** The /api/init answer; null when the server could not be reached (the game still plays). */
   init: InitResponse | null;
-  /** The stats for one variant of today (a way to play the day, such as a board size); null when the server could not be reached. */
-  fetchStats(variant: string): Promise<Stats | null>;
   /** Calls back once per finish of today's puzzle (not for practice or other days). */
   onFinish(cb: (f: Finish) => void): void;
+  /** A day+variant's stats from GET /api/stats (default: this post's day, variant ""); null offline. */
+  fetchStats(variant?: string, day?: number): Promise<Stats | null>;
   /** Posts text as a comment on this post from the player's account. */
   shareAsComment(text: string): Promise<CommentOutcome>;
   /** Opens Reddit's login flow (a page reload). The record is saved first. */

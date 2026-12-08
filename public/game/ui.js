@@ -13,7 +13,7 @@
   // and lock is the time until which every control is deaf after that. res holds today's finished sizes, and stats what the
   // server said about each: undefined while it is awaited, null when it could not be had.
   var S = { day: Core.opts.day || 1, pz: null, n: 4, plate: [], glued: [], par: 0, swaps: 0, sel: -1, run: 0, over: false,
-    view: 'start', practice: null, tutor: null, winning: false, lock: 0, els: [], shareOff: null, sealOff: null, res: {}, stats: {} };
+    view: 'start', practice: null, tutor: null, winning: false, lock: 0, els: [], shareOff: null, sealOff: null, res: {}, stats: {}, last: 0 };
   function game() { return S.practice || S; }
   function now() { return window.performance.now(); }
   function host() { return window.StudHost || {}; }
@@ -26,9 +26,12 @@
   // ---- what is kept: today's finished sizes, with the plate as it was left ----
   function loadToday() {
     var t = Core.store.get('today', null);
-    S.res = t && t.day === S.day && t.res && typeof t.res === 'object' ? t.res : {};
+    var ok = t && t.day === S.day && t.res && typeof t.res === 'object';
+    S.res = ok ? t.res : {};
+    S.last = ok && S.res[t.last] ? t.last : 0;
   }
-  function saveToday() { Core.store.set('today', { day: S.day, res: S.res }); }
+  // last is the size finished most recently: a reload reopens on its end screen.
+  function saveToday() { Core.store.set('today', { day: S.day, res: S.res, last: S.n }); }
 
   // ---- drawing the plate ----
   function drawPlate() {
@@ -392,6 +395,6 @@
   loadToday();
   Core.ready.then(function () {
     if (Core.wantsTutorial(SLUG)) { openTutorial(); return; }
-    show('start');
+    if (S.last) startSize(S.last); else show('start');
   });
 })();

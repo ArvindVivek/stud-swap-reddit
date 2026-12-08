@@ -14,6 +14,9 @@ export type GameConfig = {
   postTitle(day: number): string;
   /** The text Reddit shows where the app cannot run. */
   textFallback(day: number): string;
+  /** The moderator menu item; devvit.json repeats these two strings and a unit test keeps them in step. */
+  menuLabel: string;
+  menuDescription: string;
 };
 
 export const GAME: GameConfig = {
@@ -25,4 +28,6 @@ export const GAME: GameConfig = {
   postTitle: (day) => `Stud Swap #${day}: no color twice in any line`,
   textFallback: (day) =>
     `Stud Swap #${day}. Swap plastic studs until no color stands twice in any row or column, in as few swaps as you can. Pick 3x3, 4x4 or 5x5. Open this post in the Reddit app or on reddit.com to play.`,
+  menuLabel: "Post today's Stud Swap",
+  menuDescription: "Stud Swap: post today's puzzle (only once per day)",
 };

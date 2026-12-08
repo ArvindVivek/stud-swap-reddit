@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import { context, reddit } from '@devvit/web/server';
 import type { ApiError } from '../../shared/api';
 import { deps } from '../core/platform';
-import { bindDay, comment, done, init, saveRecord, variantStats } from '../core/daily';
+import { bindDay, comment, done, init, saveRecord, statsFor } from '../core/daily';
 import type { Viewer } from '../core/ports';
 
 export const api = new Hono();
@@ -47,8 +47,8 @@ api.get('/init', async (c) => {
 
 api.get('/stats', async (c) => {
   try {
-    if (Number(c.req.query('day')) !== postDay()) return reply(c, { ok: false, code: 'bad', error: 'not this post\'s day' });
-    return reply(c, await variantStats(deps, await viewer(), postDay(), c.req.query('variant')));
+    const query = { day: c.req.query('day'), variant: c.req.query('variant') };
+    return reply(c, await statsFor(deps, await viewer(), postDay(), query));
   } catch (e) {
     return crash(c, e);
   }

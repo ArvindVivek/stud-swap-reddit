@@ -67,7 +67,7 @@ devvit, devvit-web, typescript, javascript, html, css, hono, redis, vite, vitest
 
 ## Additional info
 
-- **Reddit username:** TODO (owner)
+- **Reddit username:** u/Individual-Job-9355
 - **developers.reddit.com app page:** TODO, https://developers.reddit.com/apps/stud-swap-daily
 - **Link to test post:** TODO
 - **Is this submission a ported game?** No, N/A
@@ -75,7 +75,7 @@ devvit, devvit-web, typescript, javascript, html, css, hono, redis, vite, vitest
 
 ## Media
 
-All four images are 1500x1000 and made from the running app. The numbers on the results screen in `gallery-3.png` come from a test server, not from real players.
+All four images are 1500x1000 and made from the running app. The results screen in `gallery-3.png` shows the honest first-player state (no made-up crowd numbers).
 
 - `media/thumbnail.png`
 - `media/gallery-1.png` to `media/gallery-3.png`

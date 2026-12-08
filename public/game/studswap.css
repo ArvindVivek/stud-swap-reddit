@@ -168,6 +168,8 @@ button.brick:active { translate: 0 2px; }
 .size .dim { font: 800 20px/22px "Nunito", sans-serif; }
 .pips { display: flex; gap: 4px; height: 12px; margin-top: 3px; }
 .pip { width: 12px; height: 12px; border-radius: 50%; background: #B2BCC8; }
+.sun .pip { background: #F0A21C; }
+.sun .pip.on { background: var(--navy); box-shadow: none; }
 .pip.on { background: #FFCC2F; box-shadow: inset 0 -2px 0 #F0A21C; }
 #frame .plate.pick[data-n] { --side: 104px; --inset: 6px; --gap: 3px; --bump: 8px; --off: 3px;
   --cell: calc((var(--side) - 2 * var(--inset) - (var(--n) - 1) * var(--gap)) / var(--n)); }

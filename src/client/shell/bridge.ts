@@ -4,7 +4,16 @@
 // Core.report (a finished day goes to /api/done). If the server cannot be reached the game still
 // plays from local state; errors go to the console only.
 import { showLoginPrompt } from '@devvit/web/client';
-import type { DayResult, DoneResponse, InitResponse, PlayerRecord, Stats } from '../../shared/api';
+import {
+  DEFAULT_VARIANT,
+  type CommentResponse,
+  type DayResult,
+  type DoneResponse,
+  type InitResponse,
+  type PlayerRecord,
+  type Stats,
+  type StatsResponse,
+} from '../../shared/api';
 import { todayDay } from '../../shared/day';
 import { GAME_SCRIPTS, mountGame } from '../game/game';
 import type { CommentOutcome, CoreApi, Finish, Shell } from './types';
@@ -110,23 +119,24 @@ async function boot(): Promise<void> {
   const finishers: ((f: Finish) => void)[] = [];
   const emit = (f: Finish) => finishers.forEach((cb) => cb(f));
 
-  const postDone = async (result: DayResult, share: string | null, variant: string | null) => {
+  const postDone = async (result: DayResult, variant: string, share: string | null) => {
     let stats = null;
     try {
-      const r = await api<DoneResponse>('done', variant ? { day, ...result, variant } : { day, ...result });
+      const r = await api<DoneResponse>('done', { day, ...result, ...(variant ? { variant } : {}) });
       stats = r.data?.stats ?? null;
       if (r.data && loggedIn) writeJson(PENDING_KEY, null);
     } catch (e) {
       console.error('shell: /api/done failed', e);
     }
-    emit({ result, stats, share, variant });
+    emit({ result, variant, stats, share });
   };
 
-  // A finish from before a login reload counts now, if the server has none for today.
+  // A finish from before a login reload counts now. /api/done keeps the first result per
+  // user+day+variant, so this never overwrites one the server already has.
   const pending = readJson(PENDING_KEY);
-  if (loggedIn && !init?.result && pending.day === day) {
-    const r = { score: pending.score, mark: pending.mark } as DayResult;
-    api<DoneResponse>('done', typeof pending.variant === 'string' ? { day, ...r, variant: pending.variant } : { day, ...r })
+  if (loggedIn && pending.day === day) {
+    const v = typeof pending.variant === 'string' && pending.variant ? { variant: pending.variant } : {};
+    api<DoneResponse>('done', { day, score: pending.score, mark: pending.mark, ...v })
       .then(() => writeJson(PENDING_KEY, null))
       .catch((e: unknown) => console.error('shell: pending /api/done failed', e));
   }
@@ -157,9 +167,9 @@ async function boot(): Promise<void> {
     }
     if (type === 'done' && current === todays && (data.mark === 1 || data.mark === 2 || data.mark === 3) && typeof data.score === 'number') {
       const result: DayResult = { score: data.score, mark: data.mark };
-      const variant = typeof data.variant === 'string' ? data.variant : null;
+      const variant = typeof data.variant === 'string' ? data.variant : DEFAULT_VARIANT;
       if (!loggedIn) writeJson(PENDING_KEY, { day, ...result, variant });
-      void postDone(result, typeof data.share === 'string' ? data.share : null, variant);
+      void postDone(result, variant, typeof data.share === 'string' ? data.share : null);
     }
   };
 
@@ -168,10 +178,10 @@ async function boot(): Promise<void> {
     username: init?.username ?? null,
     init,
     onFinish: (cb) => finishers.push(cb),
-    async fetchStats(variant): Promise<Stats | null> {
+    async fetchStats(variant = DEFAULT_VARIANT, forDay = day): Promise<Stats | null> {
       try {
-        const r = await api<{ stats: Stats }>(`stats?day=${day}&variant=${encodeURIComponent(variant)}`);
-        return r.data?.stats ?? null;
+        const q = new URLSearchParams({ day: String(forDay), variant });
+        return (await api<StatsResponse>(`stats?${q.toString()}`)).data?.stats ?? null;
       } catch (e) {
         console.error('shell: /api/stats failed', e);
         return null;
@@ -179,8 +189,8 @@ async function boot(): Promise<void> {
     },
     async shareAsComment(text): Promise<CommentOutcome> {
       try {
-        const r = await api('comment', { text });
-        if (r.status === 200) return 'ok';
+        const r = await api<CommentResponse>('comment', { text });
+        if (r.status === 200 && r.data?.ok) return 'ok';
         if (r.status === 401) return 'login';
         if (r.status === 409) return 'already';
         console.error(`shell: /api/comment answered ${r.status}`);

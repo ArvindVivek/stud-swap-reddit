@@ -28,10 +28,10 @@ declare global {
 export function mountGame(shell: Shell, _core: CoreApi): void {
   window.StudHost = {
     loggedIn: shell.username !== null,
-    commented: shell.init?.commented ?? false,
+    commented: false,
     fetchStats: (variant) => shell.fetchStats(variant),
     share: (text) => shell.shareAsComment(text),
     login: () => shell.promptLogin(),
   };
-  shell.onFinish((f: Finish) => window.StudUI?.stats(f.variant ?? '', f.stats));
+  shell.onFinish((f: Finish) => window.StudUI?.stats(f.variant, f.stats));
 }

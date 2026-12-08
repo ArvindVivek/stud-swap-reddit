@@ -28,10 +28,8 @@ async function mockApi(page: Page, m: Mock): Promise<void> {
       return json({
         day: DAY,
         username: m.username,
-        record: m.username ? {} : null,
-        stats: stats(0, null, 0),
-        result: null,
-        commented: m.commented ?? false,
+        record: {},
+        stats: null,
       });
     }
     if (path === 'done') {
@@ -187,4 +185,15 @@ test('help opens the practice plate and gives the start screen back', async ({ p
   await expect(page.locator('#board .stud')).toHaveCount(9);
   await page.locator('.tut-skip').click();
   await expect(page.locator('.size')).toHaveCount(3);
+});
+
+test('a finished size reopens on its end screen after a reload', async ({ page }) => {
+  const m: Mock = { username: 'tester', posted: {} };
+  await mockApi(page, m);
+  await page.goto('/index.html#tut=0');
+  await playSize(page, 4);
+  await page.reload();
+  await expect(page.locator('#result')).toBeVisible();
+  await expect(page.locator('#stats')).toHaveText('1,234 played today · you did better than 87% · streak 4');
+  expect(m.posted['done']).toHaveLength(1);
 });

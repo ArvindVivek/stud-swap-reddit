@@ -6,7 +6,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../dist/client/', import.meta.url));
-const port = Number(process.env.E2E_PORT ?? 4327);
+const port = Number(process.env.E2E_PORT ?? 4332); // per game; see playwright.config.ts
 const TYPES = {
   '.html': 'text/html',
   '.js': 'text/javascript',
