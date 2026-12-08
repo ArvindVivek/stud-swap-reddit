@@ -17,6 +17,9 @@
     "test:game": "node tests/game/studswap.test.cjs",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "video:capture": "node tests/e2e/video/capture.ts",
+    "video:make": "node tools/make-video.mjs",
+    "video": "npm run build && npm run video:capture && npm run video:make",
     "gate": "npm run test:game && npm run test:unit && npm run test:types && npm run lint && npm run build && npm run test:e2e"
   },
   "engines": {
