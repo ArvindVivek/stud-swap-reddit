@@ -14,4 +14,4 @@ Built on Devvit for the Reddit Game of the Day hackathon.
 
 Stud Swap, Devvit, Reddit, puzzle game, daily puzzle, brick puzzle, web game, hackathon
 
-**File:** demo.mp4 (60.7 s, 9.8 MB, h264 1920x1080 30/1, aac 44100 Hz, -14.2 LUFS)
+**File:** demo.mp4 (56.5 s, 8.8 MB, h264 1920x1080 30/1, aac 44100 Hz, -14.2 LUFS)
