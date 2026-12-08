@@ -117,7 +117,7 @@ describe('variants', () => {
 });
 
 describe('stats math', () => {
-  it('ranks by mark first, then fewer swaps for Stud Swap', () => {
+  it('ranks by mark first, then fewer tries for Birdsong', () => {
     expect(rankOf({ mark: 3, score: 3 })).toBeGreaterThan(rankOf({ mark: 2, score: 4 }));
     expect(rankOf({ mark: 3, score: 1 })).toBeGreaterThan(rankOf({ mark: 3, score: 2 }));
     expect(rankOf({ mark: 2, score: 6 })).toBeGreaterThan(rankOf({ mark: 1, score: 6 }));
@@ -200,6 +200,15 @@ describe('comment', () => {
     expect(await comment(deps, alice, 't3_p', 1, { text: 'Birdsong #1: 2/6' })).toEqual({ ok: true });
     expect(await comment(deps, alice, 't3_p', 1, { text: 'again' })).toMatchObject({ ok: false, code: 'conflict' });
     expect(platform.log.comments).toEqual([{ postId: 't3_p', text: 'Birdsong #1: 2/6' }]);
+  });
+  it('init says whether the player already shared today', async () => {
+    const { deps } = fakeDeps('2026-12-08');
+    await done(deps, alice, 1, { day: 1, score: 2, mark: 3 });
+    expect((await init(deps, 1, alice)).commented).toBe(false);
+    await comment(deps, alice, 't3_p', 1, { text: 'Birdsong #1: 2/6' });
+    expect((await init(deps, 1, alice)).commented).toBe(true);
+    expect((await init(deps, 1, bob)).commented).toBe(false);
+    expect((await init(deps, 1, null)).commented).toBe(false);
   });
   it('finishing any variant unlocks the comment', async () => {
     const { deps } = fakeDeps('2026-12-08');

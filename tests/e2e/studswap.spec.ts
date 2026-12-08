@@ -30,6 +30,7 @@ async function mockApi(page: Page, m: Mock): Promise<void> {
         username: m.username,
         record: {},
         stats: null,
+        commented: m.commented ?? false,
       });
     }
     if (path === 'done') {

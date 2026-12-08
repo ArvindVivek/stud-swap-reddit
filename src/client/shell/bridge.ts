@@ -24,6 +24,9 @@ const CORE_SCRIPT = '/core/core.js';
 const CORE_KEY = 'gotd-prototypes';
 /** A logged-out finish, kept until the player logs in (Reddit's login reloads the page). */
 const PENDING_KEY = 'gotd-shell-pending';
+/** The shell's own record key: today's finishes, { day, finishes: { [variant]: KeptFinish } }. */
+const FINISHED_KEY = 'shell:finished';
+type KeptFinish = DayResult & { share: string | null };
 const INIT_TIMEOUT_MS = 2500;
 const SAVE_DEBOUNCE_MS = 800;
 
@@ -114,6 +117,9 @@ async function boot(): Promise<void> {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && saveTimer) saveNow();
   });
+  window.addEventListener('pagehide', () => {
+    if (saveTimer) saveNow();
+  });
   if (loggedIn && JSON.stringify(record) !== JSON.stringify(init?.record ?? {})) save();
 
   const finishers: ((f: Finish) => void)[] = [];
@@ -128,7 +134,7 @@ async function boot(): Promise<void> {
     } catch (e) {
       console.error('shell: /api/done failed', e);
     }
-    emit({ result, variant, stats, share });
+    emit({ result, variant, stats, share, restored: false });
   };
 
   // A finish from before a login reload counts now. /api/done keeps the first result per
@@ -168,8 +174,13 @@ async function boot(): Promise<void> {
     if (type === 'done' && current === todays && (data.mark === 1 || data.mark === 2 || data.mark === 3) && typeof data.score === 'number') {
       const result: DayResult = { score: data.score, mark: data.mark };
       const variant = typeof data.variant === 'string' ? data.variant : DEFAULT_VARIANT;
+      const shareLine = typeof data.share === 'string' ? data.share : null;
       if (!loggedIn) writeJson(PENDING_KEY, { day, ...result, variant });
-      void postDone(result, variant, typeof data.share === 'string' ? data.share : null);
+      // Kept in the record (and saved at once) so reopening the post shows this finish again.
+      const kept = finishedToday(record, day);
+      core.store.set(FINISHED_KEY, { day, finishes: { ...kept, [variant]: { ...result, share: shareLine } } });
+      saveNow();
+      void postDone(result, variant, shareLine);
     }
   };
 
@@ -214,6 +225,30 @@ async function boot(): Promise<void> {
   mountGame(shell, core);
   await core.ready;
   requestAnimationFrame(() => document.body.classList.remove('booting'));
+  if (!core.opts.demo) await replayFinishes(shell, emit, finishedToday(record, day));
+}
+
+/** Today's finishes kept in the record, by variant; {} on another day or a malformed entry. */
+function finishedToday(record: PlayerRecord, day: number): Record<string, KeptFinish> {
+  const v = record[FINISHED_KEY] as { day?: unknown; finishes?: unknown } | undefined;
+  if (!v || typeof v !== 'object' || v.day !== day || !v.finishes || typeof v.finishes !== 'object') return {};
+  const out: Record<string, KeptFinish> = {};
+  for (const [variant, f] of Object.entries(v.finishes as Record<string, unknown>)) {
+    const k = f as Partial<KeptFinish> | null;
+    if (k && (k.mark === 1 || k.mark === 2 || k.mark === 3) && typeof k.score === 'number')
+      out[variant] = { score: k.score, mark: k.mark, share: typeof k.share === 'string' ? k.share : null };
+  }
+  return out;
+}
+
+/** A reopened post: the finishes already made today reach the game again, with fresh stats, so its
+ *  end screen shows the stats line and Share. Nothing is posted to /api/done again. */
+async function replayFinishes(shell: Shell, emit: (f: Finish) => void, kept: Record<string, KeptFinish>): Promise<void> {
+  for (const [variant, f] of Object.entries(kept)) {
+    const stats =
+      variant === DEFAULT_VARIANT && shell.init?.stats ? shell.init.stats : await shell.fetchStats(variant);
+    emit({ result: { score: f.score, mark: f.mark }, variant, stats, share: f.share, restored: true });
+  }
 }
 
 boot().catch((e: unknown) => {

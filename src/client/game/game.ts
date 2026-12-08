@@ -28,7 +28,7 @@ declare global {
 export function mountGame(shell: Shell, _core: CoreApi): void {
   window.StudHost = {
     loggedIn: shell.username !== null,
-    commented: false,
+    commented: shell.init?.commented ?? false,
     fetchStats: (variant) => shell.fetchStats(variant),
     share: (text) => shell.shareAsComment(text),
     login: () => shell.promptLogin(),
