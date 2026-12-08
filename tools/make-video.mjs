@@ -97,16 +97,24 @@ function synthMusic(seconds, { bpm, root, seed, mood }) {
 // ---- main ----
 const cfg = JSON.parse(readFileSync(join(OUT, 'config.json'), 'utf8'));
 const { t0, end, frames } = JSON.parse(readFileSync(join(OUT, 'frames.json'), 'utf8'));
-const { events, beats, duration } = JSON.parse(readFileSync(join(OUT, 'events.json'), 'utf8'));
+const raw = JSON.parse(readFileSync(join(OUT, 'events.json'), 'utf8'));
+// jump cuts: what happened inside a cut is left out of the picture and the sound, and everything after moves up
+const cuts = raw.cuts ?? [];
+const inCut = (t) => cuts.some((c) => t >= c.from && t <= c.to);
+const mapT = (t) => t - cuts.reduce((sum, c) => sum + (t >= c.to ? c.to - c.from : t > c.from ? t - c.from : 0), 0);
+const events = raw.events.filter((e) => !inCut(e.t)).map((e) => ({ ...e, t: mapT(e.t) }));
+const beats = raw.beats.map((b) => ({ ...b, t: mapT(b.t) }));
+const duration = mapT(end - t0);
 mkdirSync(MEDIA, { recursive: true });
 mkdirSync(join(OUT, 'sfx'), { recursive: true });
 
 // 1. the silent video: each frame is held until the next one arrived
-const list = frames.map((f, i) => {
-  const next = i + 1 < frames.length ? frames[i + 1].ts : end;
-  return `file '${join(OUT, f.file)}'\nduration ${Math.max(0.001, next - f.ts).toFixed(4)}`;
+const kept = frames.filter((f) => !inCut(f.ts - t0)).map((f) => ({ file: f.file, t: mapT(f.ts - t0) }));
+const list = kept.map((f, i) => {
+  const next = i + 1 < kept.length ? kept[i + 1].t : duration;
+  return `file '${join(OUT, f.file)}'\nduration ${Math.max(0.001, next - f.t).toFixed(4)}`;
 });
-list.push(`file '${join(OUT, frames.at(-1).file)}'`);
+list.push(`file '${join(OUT, kept.at(-1).file)}'`);
 writeFileSync(join(OUT, 'list.txt'), list.join('\n') + '\n');
 ff(['-f', 'concat', '-safe', '0', '-i', join(OUT, 'list.txt'), '-vf', 'fps=30,scale=1920:1080:flags=lanczos,format=yuv420p',
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-maxrate', '6M', '-bufsize', '12M', '-movflags', '+faststart', join(OUT, 'silent.mp4')]);
@@ -157,11 +165,11 @@ ff([...inputs, '-filter_complex', graph.join(';'), '-map', '[mix]', '-c:a', 'pcm
 ff([...inputs, '-filter_complex', [...graph.slice(0, -2), `${labels.join('')}amix=inputs=${labels.length}:normalize=0,atrim=duration=${total.toFixed(3)}[mix]`].join(';'), '-map', '[mix]', '-c:a', 'pcm_s16le', join(OUT, 'sfx-stem.wav')]);
 
 // loudness: measure, then apply the measured values (two-pass loudnorm), to about -14 LUFS with a limiter near -3 dBFS so the AAC encode stays under -1
-const target = 'I=-13.4:TP=-2.5:LRA=11';
+const target = 'I=-12.6:TP=-2.5:LRA=11';
 const probe = run('ffmpeg', ['-hide_banner', '-nostats', '-i', join(OUT, 'raw-mix.wav'), '-af', `loudnorm=${target}:print_format=json`, '-f', 'null', '-']).stderr;
 const m = JSON.parse(probe.slice(probe.lastIndexOf('{'), probe.lastIndexOf('}') + 1));
 ff(['-i', join(OUT, 'raw-mix.wav'), '-af',
-  `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,alimiter=limit=0.7:level=false,aresample=${SR}`,
+  `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,alimiter=limit=0.55:level=false,aresample=${SR}`,
   '-c:a', 'pcm_s16le', join(OUT, 'mix.wav')]);
 
 // 3. the joined file
@@ -185,7 +193,7 @@ console.log(JSON.stringify(facts, null, 1));
 writeFileSync(join(OUT, 'facts.json'), JSON.stringify(facts, null, 1));
 
 // ---- contact sheet: one frame in each beat ----
-const picks = beats.map((b, i) => ({ name: b.name, t: Math.min(b.t + 1.2, (beats[i + 1]?.t ?? duration) - 0.3, duration - 0.2) }));
+const picks = beats.map((b, i) => ({ name: b.name, t: Math.min(b.t + b.sample, (beats[i + 1]?.t ?? duration) - 0.3, duration - 0.2) }));
 picks.forEach((p, i) => ff(['-ss', p.t.toFixed(2), '-i', outFile, '-frames:v', '1', '-q:v', '2', join(OUT, `beat${String(i).padStart(2, '0')}.jpg`)]));
 const cols = 3;
 ff(['-framerate', '1', '-i', join(OUT, 'beat%02d.jpg'), '-vf', `scale=640:360,tile=${cols}x${Math.ceil(picks.length / cols)}`, '-frames:v', '1', '-q:v', '2', join(OUT, 'contact-sheet.jpg')]);
