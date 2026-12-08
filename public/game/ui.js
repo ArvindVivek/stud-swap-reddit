@@ -76,7 +76,7 @@
   function drawPick() {
     $('sizes').innerHTML = L.SIZES.map(function (n) {
       var p = L.make(S.day, n), r = S.res[n];
-      return '<button type="button" class="brick pale size" data-size="' + n + '" style="--studs: 3" aria-label="' + L.LEVELS[n] + ', ' + n + ' by ' + n +
+      return '<button type="button" class="brick ' + (n === 4 ? 'sun' : 'pale') + ' size" data-size="' + n + '" style="--studs: 3" aria-label="' + L.LEVELS[n] + ', ' + n + ' by ' + n +
         (r ? ', done, ' + r.mark + ' of 3' : '') + '">' + mini(p.plate, p.glued, n, 'pick') +
         '<span class="lvl">' + L.LEVELS[n] + '</span><span class="dim">' + n + 'x' + n + '</span>' + (r ? pips(r.mark) : '<span class="pips none"></span>') + '</button>';
     }).join('');

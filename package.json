@@ -8,6 +8,8 @@
     "build": "vite build",
     "deploy": "npm run gate && devvit upload",
     "dev": "devvit playtest",
+    "upload": "devvit upload",
+    "install-sub": "devvit install",
     "lint": "eslint 'src/**/*.ts' 'tests/**/*.ts'",
     "login": "devvit login",
     "test:types": "tsc --build",

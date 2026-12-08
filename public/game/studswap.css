@@ -160,6 +160,7 @@ button.brick:active { translate: 0 2px; }
 
 /* ---- the start screen: three bricks in a row, each with today's plate of its size on top ---- */
 .picker { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; margin: 0 8px; padding-bottom: 20px; }
+.pick-say { text-align: center; text-wrap: balance; font-size: 20px; line-height: 24px; }
 .pick-cap { text-align: center; font: 24px/26px "Bungee", sans-serif; }
 .sizes { display: flex; gap: 8px; }
 .size { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; padding: 8px 4px 9px; }
