@@ -128,13 +128,15 @@ export const config: VideoConfig = {
     h.log('stamp');
     await h.caption('See how you did');
     await h.wait(2300);
-    h.beat('share', 4.2);
+    h.beat('share', 1.2);
     await h.caption('Share it as a comment');
     await h.wait(600);
     await h.tap(h.inGame('#share'));
     await h.wait(700);
     await h.stage('comments', false);
-    await h.wait(3000);
+    await h.wait(1500);
+    h.beat('comment', 0.4);
+    await h.wait(2000);
     await h.stage('comments', true);
     await h.wait(1200);
 
@@ -162,12 +164,12 @@ export const config: VideoConfig = {
     await h.caption('Bigger plate, same rules');
     await h.inGame('#result').waitFor({ state: 'visible', timeout: 10000 });
     h.log('stamp');
-    await h.wait(2400);
+    await h.wait(1900);
 
     // 7. the closing card
     h.beat('outro', 2.8);
     await h.caption(null);
     await h.stage('outro', true);
-    await h.wait(4400);
+    await h.wait(3800);
   },
 };

@@ -43,15 +43,17 @@
   .act { height: 52px; padding: 0 22px; border-radius: 26px; background: #1b2b2f; display: flex; align-items: center; gap: 12px; color: var(--mute); font-size: 24px; }
   .act svg { width: 28px; height: 28px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* comments under the card: the feed scales down so the card stays whole above them */
-  #comments { width: 860px; margin-top: 22px; padding: 26px 32px; border-radius: 26px; background: var(--card); border: 2px solid var(--line); min-height: 230px; }
-  #comments h3 { margin: 0 0 20px; font: 800 24px/1 "Nunito", sans-serif; color: var(--mute); letter-spacing: .05em; text-transform: uppercase; }
+  /* the comments slide up over the lower part of the feed; the card keeps its full size */
+  #comments { position: absolute; left: 940px; top: 896px; width: 860px; z-index: 10; padding: 16px 32px 20px; border-radius: 26px; background: #182b30; border: 2px solid var(--line);
+    box-shadow: 0 -20px 60px rgba(0,0,0,.45), 0 0 90px rgba(var(--glow), .14); transform: translateY(320px); opacity: 0; transition: transform .9s cubic-bezier(.2,.85,.25,1), opacity .5s; }
+  #comments.show { transform: none; opacity: 1; }
+  #comments h3 { margin: 0 0 8px; font: 800 24px/1 "Nunito", sans-serif; color: var(--mute); letter-spacing: .05em; text-transform: uppercase; }
   .cm { display: flex; gap: 18px; opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .5s; }
   .cm.on { opacity: 1; transform: none; }
   .cm .av { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--navy); border: 3px solid var(--accent); }
   .cm .who { font-size: 22px; color: var(--mute); }
   .cm .who b { color: var(--text); }
-  .cm .txt { margin-top: 4px; font-size: 32px; color: #fff; }
+  .cm .txt { margin-top: 2px; font-size: 27px; white-space: nowrap; color: #fff; }
 
   /* the title card and the closing card: the words at the left, a large live, crisp game at the right */
   .cards { position: absolute; inset: 0; z-index: 20; opacity: 0; pointer-events: none; transition: opacity .7s;
@@ -95,8 +97,8 @@
       <div class="act"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg>Share</div>
     </div>
   </div>
-  <div id="comments"><h3>Comments</h3><div id="list"></div></div>
 </div>
+<div id="comments"><h3>Comments</h3><div id="list"></div></div>
 
 <div class="cards" id="intro"><div class="words"><div class="big" id="iname"></div><div class="pitch" id="ipitch"></div></div>
   <div class="shot"><iframe id="bg" title="the game"></iframe></div></div>
@@ -127,8 +129,8 @@
     outro: function (on) { $('outro').classList.toggle('on', !!on); },
     slideIn: function () { $('card').classList.add('in'); },
     openApp: function () { $('launch').classList.add('off'); },
-    // The feed shrinks and rises, so the comment appears under a card that stays whole. back = 1 puts it back.
-    comments: function (back) { $('feed').style.transform = back ? 'none' : 'translateY(-6px) scale(.7)'; },
+    // The comment panel slides up over the lower part of the feed. hide = true slides it away again.
+    comments: function (hide) { $('comments').classList.toggle('show', !hide); },
     cursor: function (x, y) { var c = $('cursor'); clearTimeout(this._hide); c.classList.add('on'); c.style.left = x + 'px'; c.style.top = y + 'px'; },
     ripple: function (x, y) {
       var c = $('cursor'), r = document.createElement('div');
