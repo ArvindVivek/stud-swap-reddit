@@ -10,6 +10,7 @@
     "dev": "devvit playtest",
     "upload": "devvit upload",
     "install-sub": "devvit install",
+    "logs": "devvit logs",
     "lint": "eslint 'src/**/*.ts' 'tests/**/*.ts'",
     "login": "devvit login",
     "test:types": "tsc --build",
