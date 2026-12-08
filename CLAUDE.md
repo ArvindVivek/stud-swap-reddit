@@ -15,3 +15,5 @@ A daily plastic-brick swap puzzle as a Devvit Web app (0.15.x). Copied from the 
 - Run devvit via `npm --prefix <repo> run upload|dev|install-sub`, never `cd`.
 - `npm run gate` = rules test, unit, types, lint, build, e2e.
 - A finished size is kept with `last`, so a reload reopens on its end screen.
+- Never `pkill` by name. `pkill -f tests/e2e/serve.mjs` from another game's agent once killed this repo's e2e server mid-run (connection refused on 4332). Stop only the process you started, by its own PID.
+- Never upload or push on a red gate; rerun first.
