@@ -227,3 +227,20 @@ test('a part-played board resumes after a reload with the same plate and swaps',
   await expect(page.locator('#result')).toBeVisible({ timeout: 15_000 });
   expect(m.posted['done']).toHaveLength(1);
 });
+
+test('no control opens another day: the day stays put and nothing says next', async ({ page }) => {
+  const m: Mock = { username: 'tester', posted: {} };
+  await mockApi(page, m);
+  await page.goto('/index.html#tut=0');
+  await expect(page.locator('#day')).toHaveText('#' + DAY);
+  await playSize(page, 3);
+  await expect(page.locator('#day')).toHaveText('#' + DAY);
+  await page.locator('#again').click();
+  await expect(page.locator('#day')).toHaveText('#' + DAY);
+  const labels = await page.locator('#frame button').allTextContents();
+  expect(labels.filter((t) => /next|tomorrow|day/i.test(t))).toEqual([]);
+  // the day always comes from the server, so an address that asks for a later one is overruled
+  await page.goto('/index.html#tut=0&day=99');
+  await expect(page.locator('#day')).toHaveText('#' + DAY);
+  expect(m.posted['done']).toHaveLength(1);
+});

@@ -23,6 +23,8 @@ export default defineConfig({
     port,
     // Never reuse: a busy port fails loudly instead of testing another repo's build.
     reuseExistingServer: false,
+    stdout: 'pipe',
+    stderr: 'pipe',
     env: { E2E_PORT: String(port) },
   },
 });
